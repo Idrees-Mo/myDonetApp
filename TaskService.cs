@@ -13,6 +13,12 @@ public class TaskService
      private readonly FileStorage _storage = new FileStorage();
 
     // CRUD Operations
+
+    // Add this method to save automatically
+    private void Save()
+    {
+        _storage.SaveTasks(_tasks);
+    }
     
     public Task CreateTask(string title, string description, Priority priority = Priority.Medium)
     {
@@ -25,7 +31,8 @@ public class TaskService
         };
         
         _tasks.Add(task);
-        _storage.SaveTasks(_tasks);
+        // _storage.SaveTasks(_tasks);
+        Save();
         return task;
     }
 
@@ -38,7 +45,8 @@ public class TaskService
         if (!string.IsNullOrEmpty(description)) task.Description = description;
         if (priority.HasValue) task.TaskPriority = priority.Value;
         
-        _storage.SaveTasks(_tasks);
+        // _storage.SaveTasks(_tasks)
+        Save();
         return true;
     }
 
@@ -51,7 +59,7 @@ public class TaskService
     {
         int beforeCount = _tasks.Count;
         _tasks = _tasks.Where(t => !t.IsCompleted).ToList();
-        _storage.SaveTasks(_tasks);
+        Save();
         return _tasks.Count < beforeCount; // Return true if any tasks were removed
     }
     
@@ -76,7 +84,8 @@ public class TaskService
         if (task == null) return false;
         
         task.MarkComplete();
-        _storage.SaveTasks(_tasks);
+        // _storage.SaveTasks(_tasks);
+        Save();
         return true;
     }
     
@@ -86,7 +95,7 @@ public class TaskService
         if (task == null) return false;
         
         bool removed = _tasks.Remove(task);
-        if (removed) _storage.SaveTasks(_tasks);
+        if (removed) Save();
         return removed;
     }
     
