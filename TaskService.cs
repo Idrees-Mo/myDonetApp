@@ -9,6 +9,9 @@ public class TaskService
     private List<Task> _tasks = new List<Task>();
     private int _nextId = 1;
 
+    // For persistence, we use a simple file storage mechanism
+     private readonly FileStorage _storage = new FileStorage();
+
     // CRUD Operations
     
     public Task CreateTask(string title, string description, Priority priority = Priority.Medium)
@@ -22,6 +25,7 @@ public class TaskService
         };
         
         _tasks.Add(task);
+        _storage.SaveTasks(_tasks);
         return task;
     }
 
@@ -34,6 +38,7 @@ public class TaskService
         if (!string.IsNullOrEmpty(description)) task.Description = description;
         if (priority.HasValue) task.TaskPriority = priority.Value;
         
+        _storage.SaveTasks(_tasks);
         return true;
     }
 
@@ -46,6 +51,7 @@ public class TaskService
     {
         int beforeCount = _tasks.Count;
         _tasks = _tasks.Where(t => !t.IsCompleted).ToList();
+        _storage.SaveTasks(_tasks);
         return _tasks.Count < beforeCount; // Return true if any tasks were removed
     }
     
@@ -70,6 +76,7 @@ public class TaskService
         if (task == null) return false;
         
         task.MarkComplete();
+        _storage.SaveTasks(_tasks);
         return true;
     }
     
@@ -78,7 +85,9 @@ public class TaskService
         var task = GetTaskById(id);
         if (task == null) return false;
         
-        return _tasks.Remove(task);
+        bool removed = _tasks.Remove(task);
+        if (removed) _storage.SaveTasks(_tasks);
+        return removed;
     }
     
     // LINQ queries - similar to array methods in JS!
