@@ -7,7 +7,10 @@ namespace TaskManager;
 public class TaskService
 {
     private List<Task> _tasks = new List<Task>();
+    // For category management
+    private List<Category> _categories = new List<Category>();
     private int _nextId = 1;
+    private int _nextCatId = 1;
 
     // For persistence, we use a simple file storage mechanism
      private readonly FileStorage _storage = new FileStorage();
@@ -19,15 +22,49 @@ public class TaskService
     {
         _storage.SaveTasks(_tasks);
     }
+
+    // Search and filter methods
+    public List<Task> SearchTasks(string searchTerm)
+{
+    if (string.IsNullOrWhiteSpace(searchTerm))
+    {
+        return _tasks; // Return everything if search is empty
+    }
+
+    // Convert to lower case for a case-insensitive search
+    string lowerTerm = searchTerm.ToLower();
+
+    return _tasks.Where(t => 
+        t.Title.ToLower().Contains(lowerTerm) || 
+        t.Description.ToLower().Contains(lowerTerm)
+    ).ToList();
+}
+
+    // Category Management
+    public Category AddCategory(string name)
+    {
+        var category = new Category { Id = _nextCatId++, Name = name };
+        _categories.Add(category);
+        return category;
+    }
+
+    public List<Category> GetCategories() => _categories;
+
+    // New LINQ query for categories
+    public List<Task> GetTasksByCategory(string categoryName)
+    {
+        return _tasks.Where(t => t.Category?.Name == categoryName).ToList();
+    }
     
-    public Task CreateTask(string title, string description, Priority priority = Priority.Medium)
+    public Task CreateTask(string title, string description, Priority priority = Priority.Medium, Category? category = null)
     {
         var task = new Task
         {
             Id = _nextId++,
             Title = title,
             Description = description,
-            TaskPriority = priority
+            TaskPriority = priority,
+            Category = category
         };
         
         _tasks.Add(task);
@@ -36,7 +73,7 @@ public class TaskService
         return task;
     }
 
-    public bool UpdateTask(int id, string? title = null, string? description = null, Priority? priority = null)
+    public bool UpdateTask(int id, string? title = null, string? description = null, Priority? priority = null, Category? category = null)
     {
         var task = GetTaskById(id);
         if (task == null) return false;
@@ -44,6 +81,7 @@ public class TaskService
         if (!string.IsNullOrEmpty(title)) task.Title = title;
         if (!string.IsNullOrEmpty(description)) task.Description = description;
         if (priority.HasValue) task.TaskPriority = priority.Value;
+        if (category != null) task.Category = category;
         
         // _storage.SaveTasks(_tasks)
         Save();

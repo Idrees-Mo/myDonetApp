@@ -13,6 +13,9 @@ public class Task
 
     // Add this line:
     public Priority TaskPriority { get; set; }
+
+    // Add this property
+    public Category? Category { get; set; }
     
     // Constructor
     public Task()
@@ -32,6 +35,8 @@ public class Task
     public override string ToString()
     {
         string status = IsCompleted ? "[✓]" : "[ ]";
-        return $"{status} ID:{Id} - {Title}";
+        // Add category label if exists
+        string catLabel = Category != null ? $" [{Category.Name}]" : "";
+        return $"{status} ID:{Id} - {Title}{catLabel}";
     }
 }
