@@ -1,15 +1,41 @@
 [
   {
     "Id": 1,
-    "Title": "ksjflsj",
-    "Description": "sldf",
-    "IsCompleted": false,
-    "CreatedAt": "2026-04-03T22:44:16.952293+11:00",
-    "CompletedAt": null,
+    "Title": "task-1",
+    "Description": "task1 description",
+    "IsCompleted": true,
+    "CreatedAt": "2026-04-16T22:12:44.736279+10:00",
+    "CompletedAt": "2026-04-16T22:14:12.898904+10:00",
     "TaskPriority": 2,
     "Category": {
       "Id": 1,
-      "Name": "lol"
+      "Name": "study"
+    }
+  },
+  {
+    "Id": 2,
+    "Title": "task-2",
+    "Description": "task2 des",
+    "IsCompleted": false,
+    "CreatedAt": "2026-04-16T22:13:17.221433+10:00",
+    "CompletedAt": null,
+    "TaskPriority": 1,
+    "Category": {
+      "Id": 2,
+      "Name": "home"
+    }
+  },
+  {
+    "Id": 3,
+    "Title": "test-task3",
+    "Description": "t-3 description",
+    "IsCompleted": false,
+    "CreatedAt": "2026-04-16T22:13:54.130883+10:00",
+    "CompletedAt": null,
+    "TaskPriority": 0,
+    "Category": {
+      "Id": 3,
+      "Name": "career"
     }
   }
 ]
